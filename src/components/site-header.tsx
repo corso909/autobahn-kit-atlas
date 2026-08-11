@@ -1,0 +1,83 @@
+import { Link } from "@tanstack/react-router";
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+
+import logo from "@/assets/logo.png";
+
+const navLinks = [
+  { to: "/", label: "Home" },
+  { to: "/services", label: "Services" },
+  { to: "/info", label: "Info" },
+  { to: "/blog", label: "Blog" },
+] as const;
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:h-20">
+        <Link
+          to="/"
+          aria-label="BoostGeek home"
+          className="flex items-center gap-3"
+          onClick={() => setOpen(false)}
+        >
+          <img
+            src={logo}
+            alt="BoostGeek logo"
+            width={512}
+            height={512}
+            className="h-9 w-auto md:h-10"
+          />
+          <span className="font-display font-expanded text-lg font-black uppercase italic tracking-tight text-foreground">
+            Boost<span className="text-primary">Geek</span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-10 md:flex" aria-label="Primary">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              activeOptions={{ exact: link.to === "/" }}
+              className="text-xs font-semibold uppercase tracking-[0.25em] transition-colors hover:text-foreground"
+              activeProps={{ className: "text-primary" }}
+              inactiveProps={{ className: "text-muted-foreground" }}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          className="inline-flex items-center justify-center p-2 text-foreground md:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+        >
+          {open ? <X className="size-6" /> : <Menu className="size-6" />}
+        </button>
+      </div>
+
+      {open && (
+        <nav className="border-t border-border bg-background md:hidden" aria-label="Mobile">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setOpen(false)}
+              activeOptions={{ exact: link.to === "/" }}
+              className="block border-b border-border px-6 py-4 text-xs font-semibold uppercase tracking-[0.25em]"
+              activeProps={{ className: "text-primary" }}
+              inactiveProps={{ className: "text-foreground" }}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
