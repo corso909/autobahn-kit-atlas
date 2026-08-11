@@ -85,7 +85,7 @@ function BlogPost() {
       </div>
 
       <div className="mx-auto max-w-3xl px-6 py-14">
-        {post.content.map((paragraph, i) => (
+        {post.content.map((paragraph: string, i: number) => (
           <p
             key={i}
             className={
