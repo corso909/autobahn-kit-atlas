@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo.png";
+import { useTheme } from "@/lib/theme";
 
 const navLinks = [
   { to: "/", label: "Home" },

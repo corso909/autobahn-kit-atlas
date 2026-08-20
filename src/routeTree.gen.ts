@@ -10,14 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as InfoRouteImport } from './routes/info'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as BlogNewRouteImport } from './routes/blog/new'
+import { Route as BlogEntrySlugRouteImport } from './routes/blog/entry.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InfoRoute = InfoRouteImport.update({
@@ -40,43 +48,90 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogNewRoute = BlogNewRouteImport.update({
+  id: '/blog/new',
+  path: '/blog/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogEntrySlugRoute = BlogEntrySlugRouteImport.update({
+  id: '/blog/entry/$slug',
+  path: '/blog/entry/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/info': typeof InfoRoute
   '/services': typeof ServicesRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/new': typeof BlogNewRoute
   '/blog/': typeof BlogIndexRoute
+  '/blog/entry/$slug': typeof BlogEntrySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/info': typeof InfoRoute
   '/services': typeof ServicesRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/new': typeof BlogNewRoute
   '/blog': typeof BlogIndexRoute
+  '/blog/entry/$slug': typeof BlogEntrySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/info': typeof InfoRoute
   '/services': typeof ServicesRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/blog/new': typeof BlogNewRoute
   '/blog/': typeof BlogIndexRoute
+  '/blog/entry/$slug': typeof BlogEntrySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/info' | '/services' | '/blog/$slug' | '/blog/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/info'
+    | '/services'
+    | '/blog/$slug'
+    | '/blog/new'
+    | '/blog/'
+    | '/blog/entry/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/info' | '/services' | '/blog/$slug' | '/blog'
-  id: '__root__' | '/' | '/info' | '/services' | '/blog/$slug' | '/blog/'
+  to:
+    | '/'
+    | '/auth'
+    | '/info'
+    | '/services'
+    | '/blog/$slug'
+    | '/blog/new'
+    | '/blog'
+    | '/blog/entry/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/info'
+    | '/services'
+    | '/blog/$slug'
+    | '/blog/new'
+    | '/blog/'
+    | '/blog/entry/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   InfoRoute: typeof InfoRoute
   ServicesRoute: typeof ServicesRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BlogNewRoute: typeof BlogNewRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  BlogEntrySlugRoute: typeof BlogEntrySlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -86,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/info': {
@@ -116,16 +178,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/new': {
+      id: '/blog/new'
+      path: '/blog/new'
+      fullPath: '/blog/new'
+      preLoaderRoute: typeof BlogNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/entry/$slug': {
+      id: '/blog/entry/$slug'
+      path: '/blog/entry/$slug'
+      fullPath: '/blog/entry/$slug'
+      preLoaderRoute: typeof BlogEntrySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   InfoRoute: InfoRoute,
   ServicesRoute: ServicesRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BlogNewRoute: BlogNewRoute,
   BlogIndexRoute: BlogIndexRoute,
+  BlogEntrySlugRoute: BlogEntrySlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
