@@ -121,6 +121,23 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {session ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="block w-full border-b border-border px-6 py-4 text-left text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="block border-b border-border px-6 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
       )}
     </header>
