@@ -67,15 +67,43 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="inline-flex items-center justify-center p-2 text-foreground md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-        >
-          {open ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="inline-flex items-center justify-center border border-border p-2 text-foreground transition-colors hover:bg-accent"
+          >
+            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
+
+          {session ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="hidden border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-accent md:inline-flex"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="hidden border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-accent md:inline-flex"
+            >
+              Sign in
+            </Link>
+          )}
+
+          <button
+            type="button"
+            className="inline-flex items-center justify-center p-2 text-foreground md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
       </div>
 
       {open && (
