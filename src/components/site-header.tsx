@@ -1,9 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useState } from "react";
 
 import logo from "@/assets/logo.png";
 import { useTheme } from "@/lib/theme";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 
 const navLinks = [
   { to: "/", label: "Home" },
@@ -14,6 +17,19 @@ const navLinks = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { theme, toggle } = useTheme();
+  const { session } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    setOpen(false);
+    navigate({ to: "/auth", replace: true });
+  }
+
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -51,15 +67,43 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="inline-flex items-center justify-center p-2 text-foreground md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-        >
-          {open ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="inline-flex items-center justify-center border border-border p-2 text-foreground transition-colors hover:bg-accent"
+          >
+            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
+
+          {session ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="hidden border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-accent md:inline-flex"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="hidden border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-accent md:inline-flex"
+            >
+              Sign in
+            </Link>
+          )}
+
+          <button
+            type="button"
+            className="inline-flex items-center justify-center p-2 text-foreground md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -77,6 +121,23 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {session ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="block w-full border-b border-border px-6 py-4 text-left text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="block border-b border-border px-6 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
       )}
     </header>
