@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useState } from "react";
 
-import logo from "@/assets/logo.png";
+import { SiteBrand } from "@/components/site-brand";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +18,7 @@ const navLinks = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
-  const { session } = useAuth();
+  const { session, isAdmin } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -40,16 +40,7 @@ export function SiteHeader() {
           className="flex items-center gap-3"
           onClick={() => setOpen(false)}
         >
-          <img
-            src={logo}
-            alt="BoostGeek logo"
-            width={512}
-            height={512}
-            className="h-9 w-auto md:h-10"
-          />
-          <span className="font-display font-expanded text-lg font-black uppercase italic tracking-tight text-foreground">
-            Boost<span className="text-primary">Geek</span>
-          </span>
+          <SiteBrand />
         </Link>
 
         <nav className="hidden items-center gap-10 md:flex" aria-label="Primary">
@@ -65,6 +56,16 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="text-xs font-semibold uppercase tracking-[0.25em] transition-colors hover:text-foreground"
+              activeProps={{ className: "text-primary" }}
+              inactiveProps={{ className: "text-muted-foreground" }}
+            >
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -121,6 +122,16 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="block border-b border-border px-6 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+              activeProps={{ className: "text-primary" }}
+            >
+              Admin
+            </Link>
+          )}
           {session ? (
             <button
               type="button"

@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ImagePlus, Loader2 } from "lucide-react";
+import { ArrowLeft, FileText, ImagePlus, Loader2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { BUCKET, slugify } from "@/lib/journal";
+import { BUCKET, PDF_BUCKET, slugify, validatePdf } from "@/lib/journal";
 
 export const Route = createFileRoute("/blog/new")({
   head: () => ({
@@ -37,6 +37,7 @@ function NewEntry() {
   const [summary, setSummary] = useState("");
   const [body, setBody] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,8 +54,16 @@ function NewEntry() {
     setBusy(true);
     setError(null);
 
+    let thumbnailPath: string | null = null;
+    let pdfPath: string | null = null;
+    let entryId: string | null = null;
+
     try {
-      let thumbnailPath: string | null = null;
+      if (pdfFile) {
+        const pdfError = validatePdf(pdfFile);
+        if (pdfError) throw new Error(pdfError);
+      }
+
       if (file) {
         const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
         const path = `${session.user.id}/${crypto.randomUUID()}.${ext}`;
@@ -65,8 +74,17 @@ function NewEntry() {
         thumbnailPath = path;
       }
 
+      if (pdfFile) {
+        const path = `${session.user.id}/${crypto.randomUUID()}.pdf`;
+        const { error: uploadError } = await supabase.storage
+          .from(PDF_BUCKET)
+          .upload(path, pdfFile, { contentType: "application/pdf", upsert: false });
+        if (uploadError) throw uploadError;
+        pdfPath = path;
+      }
+
       const slug = `${slugify(title) || "entry"}-${Math.random().toString(36).slice(2, 6)}`;
-      const { error: insertError } = await supabase.from("journal_entries").insert({
+      const { data: inserted, error: insertError } = await supabase.from("journal_entries").insert({
         author_id: session.user.id,
         slug,
         title: title.trim(),
@@ -75,11 +93,25 @@ function NewEntry() {
         summary: summary.trim() || null,
         body,
         thumbnail_path: thumbnailPath,
-      });
+      }).select("id").single();
       if (insertError) throw insertError;
+      entryId = inserted.id;
+
+      if (pdfFile && pdfPath) {
+        const { error: attachmentError } = await supabase.from("journal_attachments").insert({
+          entry_id: inserted.id,
+          file_name: pdfFile.name,
+          file_path: pdfPath,
+          file_size: pdfFile.size,
+        });
+        if (attachmentError) throw attachmentError;
+      }
 
       await navigate({ to: "/blog/entry/$slug", params: { slug } });
     } catch (err) {
+      if (entryId) await supabase.from("journal_entries").delete().eq("id", entryId);
+      if (thumbnailPath) await supabase.storage.from(BUCKET).remove([thumbnailPath]);
+      if (pdfPath) await supabase.storage.from(PDF_BUCKET).remove([pdfPath]);
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
       setBusy(false);
@@ -231,6 +263,35 @@ function NewEntry() {
             accept="image/*"
             className="hidden"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+        </div>
+
+        <div>
+          <span className={labelClass}>Wiring diagram or PDF notes (optional)</span>
+          <label
+            htmlFor="pdf"
+            className="mt-2 flex cursor-pointer items-center gap-4 border border-dashed border-border bg-secondary/40 px-5 py-5 transition-colors hover:border-primary"
+          >
+            <span className="flex size-20 shrink-0 items-center justify-center bg-background">
+              <FileText className="size-7 text-primary" />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {pdfFile ? pdfFile.name : "Attach a PDF"}
+              </span>
+              <span className="mt-2 block text-xs text-muted-foreground">PDF only, up to 25 MB. Readers can view or download it.</span>
+            </span>
+          </label>
+          <input
+            id="pdf"
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => {
+              const selected = e.target.files?.[0] ?? null;
+              setPdfFile(selected);
+              setError(selected ? validatePdf(selected) : null);
+            }}
           />
         </div>
 

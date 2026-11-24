@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, FileText, Loader2 } from "lucide-react";
 
-import { fetchEntry, formatDate, imageUrl, readTime } from "@/lib/journal";
+import { attachmentUrl, fetchAttachments, fetchEntry, formatDate, formatFileSize, imageUrl, readTime } from "@/lib/journal";
 
 export const Route = createFileRoute("/blog/entry/$slug")({
   head: () => ({
@@ -32,7 +32,14 @@ function EntryPage() {
     queryFn: async () => {
       const entry = await fetchEntry(slug);
       if (!entry) return null;
-      return { entry, image: await imageUrl(entry.thumbnail_path) };
+      const attachments = await fetchAttachments(entry.id);
+      const documents = await Promise.all(
+        attachments.map(async (attachment) => ({
+          ...attachment,
+          url: await attachmentUrl(attachment.file_path),
+        })),
+      );
+      return { entry, image: await imageUrl(entry.thumbnail_path), documents };
     },
   });
 
@@ -60,7 +67,7 @@ function EntryPage() {
     );
   }
 
-  const { entry, image } = data;
+  const { entry, image, documents } = data;
   const paragraphs = entry.body.split(/\n{2,}/).filter((p) => p.trim().length > 0);
 
   return (
@@ -108,6 +115,46 @@ function EntryPage() {
           </p>
         ))}
       </div>
+
+      {documents.length > 0 && (
+        <section className="border-t border-border bg-secondary/40">
+          <div className="mx-auto max-w-5xl px-6 py-14 md:py-20">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Shop documents</p>
+            <h2 className="mt-4 font-display font-expanded text-2xl font-black uppercase tracking-tight text-foreground md:text-4xl">
+              Wiring diagrams &amp; PDF notes
+            </h2>
+            <div className="mt-10 space-y-10">
+              {documents.map((document) => (
+                <div key={document.id} className="border border-border bg-background">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <FileText className="size-5 shrink-0 text-primary" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">{document.file_name}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">PDF · {formatFileSize(document.file_size)}</p>
+                      </div>
+                    </div>
+                    <a
+                      href={document.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      download={document.file_name}
+                      className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:border-primary hover:text-primary"
+                    >
+                      <Download className="size-4" /> Open / download
+                    </a>
+                  </div>
+                  <iframe
+                    src={`${document.url}#view=FitH`}
+                    title={`${document.file_name} PDF preview`}
+                    className="h-[70vh] min-h-128 w-full bg-background"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </article>
   );
 }

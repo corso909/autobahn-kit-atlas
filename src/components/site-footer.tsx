@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 
-import logo from "@/assets/logo.png";
+import { SiteBrand } from "@/components/site-brand";
+import { useSiteSettings } from "@/lib/site-settings";
 
 const footerLinks = [
   { to: "/", label: "Home" },
@@ -10,28 +12,24 @@ const footerLinks = [
 ] as const;
 
 export function SiteFooter() {
+  const { settings } = useSiteSettings();
+  const contactItems = [
+    { value: settings.contact_phone, icon: Phone, href: settings.contact_phone ? `tel:${settings.contact_phone}` : null, label: "Phone" },
+    { value: settings.contact_email, icon: Mail, href: settings.contact_email ? `mailto:${settings.contact_email}` : null, label: "Email" },
+    { value: settings.contact_address, icon: MapPin, href: null, label: "Address" },
+    { value: settings.contact_hours, icon: Clock, href: null, label: "Hours" },
+  ].filter((item) => item.value);
+
   return (
     <footer className="bg-foreground text-background">
       <div className="mx-auto max-w-7xl px-6 py-14 md:py-16">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <div className="flex items-center gap-3">
-              <img
-                src={logo}
-                alt="BoostGeek logo"
-                width={512}
-                height={512}
-                className="h-9 w-auto"
-                loading="lazy"
-              />
-              <span className="font-display font-expanded text-lg font-black uppercase italic tracking-tight">
-                Boost<span className="text-primary">Geek</span>
-              </span>
+              <SiteBrand footer />
             </div>
             <p className="mt-5 text-sm leading-relaxed text-background/60">
-              Independent European auto specialists. Factory-level service, honest
-              diagnostics, and dyno-proven performance for Audi, Porsche, and every
-              German marque.
+              {settings.footer_text}
             </p>
           </div>
 
@@ -46,14 +44,25 @@ export function SiteFooter() {
               </Link>
             ))}
           </nav>
+
+          {contactItems.length > 0 && (
+            <address className="grid max-w-xs gap-3 not-italic">
+              {contactItems.map(({ value, icon: Icon, href, label }) => (
+                <div key={label} className="flex items-start gap-3 text-xs leading-relaxed text-background/70">
+                  <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  {href ? <a href={href} className="transition-colors hover:text-background">{value}</a> : <span>{value}</span>}
+                </div>
+              ))}
+            </address>
+          )}
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-3 border-t border-background/15 pt-6 md:flex-row">
           <p className="text-xs text-background/40">
-            © 2026 BoostGeek. All rights reserved.
+            © 2026 {settings.site_name}. All rights reserved.
           </p>
           <p className="text-xs text-background/40">
-            BoostGeek is an independent shop and is not affiliated with Audi AG,
+            {settings.site_name} is an independent shop and is not affiliated with Audi AG,
             Porsche AG, or Volkswagen Group.
           </p>
         </div>

@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      journal_attachments: {
+        Row: {
+          created_at: string
+          entry_id: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          entry_id: string
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_attachments_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       journal_entries: {
         Row: {
           author_id: string
@@ -52,6 +87,84 @@ export type Database = {
           summary?: string | null
           thumbnail_path?: string | null
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          accent_color: string
+          also_in_shop: Json
+          contact_address: string
+          contact_email: string
+          contact_hours: string
+          contact_phone: string
+          cta_button_label: string
+          cta_title: string
+          default_theme: string
+          footer_text: string
+          hero_path: string | null
+          home_description: string
+          home_eyebrow: string
+          home_title: string
+          id: boolean
+          info_categories: Json
+          logo_path: string | null
+          primary_cta_label: string
+          secondary_cta_label: string
+          services: Json
+          site_name: string
+          tagline: string
+          updated_at: string
+        }
+        Insert: {
+          accent_color?: string
+          also_in_shop?: Json
+          contact_address?: string
+          contact_email?: string
+          contact_hours?: string
+          contact_phone?: string
+          cta_button_label?: string
+          cta_title?: string
+          default_theme?: string
+          footer_text?: string
+          hero_path?: string | null
+          home_description?: string
+          home_eyebrow?: string
+          home_title?: string
+          id?: boolean
+          info_categories?: Json
+          logo_path?: string | null
+          primary_cta_label?: string
+          secondary_cta_label?: string
+          services?: Json
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string
+          also_in_shop?: Json
+          contact_address?: string
+          contact_email?: string
+          contact_hours?: string
+          contact_phone?: string
+          cta_button_label?: string
+          cta_title?: string
+          default_theme?: string
+          footer_text?: string
+          hero_path?: string | null
+          home_description?: string
+          home_eyebrow?: string
+          home_title?: string
+          id?: boolean
+          info_categories?: Json
+          logo_path?: string | null
+          primary_cta_label?: string
+          secondary_cta_label?: string
+          services?: Json
+          site_name?: string
+          tagline?: string
           updated_at?: string
         }
         Relationships: []

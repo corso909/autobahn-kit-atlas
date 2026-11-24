@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import hero from "@/assets/hero.jpg";
-import { services } from "@/lib/data/services";
+import defaultHero from "@/assets/hero.jpg";
 import { posts } from "@/lib/data/posts";
-import { infoCategories } from "@/lib/data/info";
+import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,6 +31,8 @@ const brands = ["Audi", "Porsche", "Volkswagen", "BMW", "Mercedes-Benz", "MINI"]
 
 function Index() {
   const [featured, ...restPosts] = posts;
+  const { settings, heroUrl } = useSiteSettings();
+  const { services, info_categories: infoCategories } = settings;
 
   return (
     <>
@@ -39,34 +40,32 @@ function Index() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 pb-10 pt-16 md:pb-14 md:pt-24">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-            European auto specialists
+            {settings.home_eyebrow}
           </p>
           <h1 className="mt-6 max-w-4xl font-display font-expanded text-5xl font-black uppercase leading-[0.95] tracking-tight text-foreground md:text-7xl">
-            Obsessed with German engineering.
+            {settings.home_title}
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            BoostGeek is the independent shop for European performance —
-            factory-level service, honest diagnostics, and dyno-proven tuning
-            for the cars we love as much as you do.
+            {settings.home_description}
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               to="/services"
               className="inline-flex items-center gap-3 bg-primary px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              Explore services <ArrowRight className="size-4" />
+              {settings.primary_cta_label} <ArrowRight className="size-4" />
             </Link>
             <Link
               to="/blog"
               className="inline-flex items-center gap-3 border border-foreground/20 px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
             >
-              Read the blog
+              {settings.secondary_cta_label}
             </Link>
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-6 pb-16 md:pb-20">
           <img
-            src={hero}
+            src={heroUrl ?? defaultHero}
             alt="Black German performance wagon in a bright white studio"
             width={1600}
             height={900}
@@ -244,13 +243,13 @@ function Index() {
       <section className="bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-6 py-16 md:flex-row md:items-center md:py-20">
           <h2 className="max-w-2xl font-display font-expanded text-3xl font-black uppercase tracking-tight md:text-5xl">
-            Your RS deserves a specialist.
+            {settings.cta_title}
           </h2>
           <Link
             to="/services"
             className="inline-flex shrink-0 items-center gap-3 bg-background px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-background/90"
           >
-            See the services <ArrowRight className="size-4" />
+            {settings.cta_button_label} <ArrowRight className="size-4" />
           </Link>
         </div>
       </section>

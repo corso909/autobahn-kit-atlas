@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
 
-import { infoCategories } from "@/lib/data/info";
+import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/info")({
   head: () => ({
@@ -27,6 +27,8 @@ export const Route = createFileRoute("/info")({
 });
 
 function InfoPage() {
+  const { settings } = useSiteSettings();
+
   return (
     <section>
       <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
@@ -43,7 +45,7 @@ function InfoPage() {
         </p>
 
         <Accordion.Root type="single" collapsible className="mt-14 border-t border-border">
-          {infoCategories.map((category) => (
+          {settings.info_categories.map((category) => (
             <Accordion.Item
               key={category.id}
               value={category.id}

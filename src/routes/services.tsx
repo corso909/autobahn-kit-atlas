@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { services, alsoInShop } from "@/lib/data/services";
+import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -25,6 +25,9 @@ export const Route = createFileRoute("/services")({
 });
 
 function ServicesPage() {
+  const { settings } = useSiteSettings();
+  const { services, also_in_shop: alsoInShop } = settings;
+
   return (
     <>
       <section className="border-b border-border">

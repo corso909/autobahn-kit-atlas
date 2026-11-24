@@ -13,6 +13,33 @@ export interface JournalEntry {
 }
 
 export const BUCKET = "journal-images";
+export const PDF_BUCKET = "journal-documents";
+export const MAX_PDF_SIZE = 25 * 1024 * 1024;
+
+export interface JournalAttachment {
+  id: string;
+  entry_id: string;
+  file_name: string;
+  file_path: string;
+  file_size: number;
+  created_at: string;
+}
+
+export function validatePdf(file: Pick<File, "name" | "type" | "size">): string | null {
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    return "Choose a PDF file.";
+  }
+  if (file.size <= 0 || file.size > MAX_PDF_SIZE) {
+    return "PDFs must be smaller than 25 MB.";
+  }
+  return null;
+}
+
+export function formatFileSize(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 export function slugify(input: string): string {
   return input
@@ -72,4 +99,22 @@ export async function imageUrls(paths: (string | null)[]): Promise<Record<string
     if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
   }
   return map;
+}
+
+export async function fetchAttachments(entryId: string): Promise<JournalAttachment[]> {
+  const { data, error } = await supabase
+    .from("journal_attachments")
+    .select("id, entry_id, file_name, file_path, file_size, created_at")
+    .eq("entry_id", entryId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function attachmentUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(PDF_BUCKET)
+    .createSignedUrl(path, 60 * 60);
+  if (error) throw error;
+  return data.signedUrl;
 }
