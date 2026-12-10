@@ -21,7 +21,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [usersResponse, rolesResponse] = await Promise.all([
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-      supabaseAdmin.from("user_roles").select("user_id, role"),
+      supabaseAdmin.from("user_roles").select("user_id, role").order("created_at").limit(2000),
     ]);
     if (usersResponse.error) throw usersResponse.error;
     if (rolesResponse.error) throw rolesResponse.error;

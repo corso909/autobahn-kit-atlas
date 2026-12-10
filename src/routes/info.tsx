@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
 
+import { EditablePageHeading } from "@/components/editable-page-heading";
 import { useSiteSettings } from "@/lib/site-settings";
 
 export const Route = createFileRoute("/info")({
@@ -32,17 +33,7 @@ function InfoPage() {
   return (
     <section>
       <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">
-          Knowledge base
-        </p>
-        <h1 className="mt-6 max-w-3xl font-display font-expanded text-4xl font-black uppercase leading-[0.95] tracking-tight text-foreground md:text-6xl">
-          The shop notes, open to everyone.
-        </h1>
-        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-          Intervals, specs, failure patterns, and tuning fundamentals — the
-          reference material we work from, organized by category. Pick a
-          section and dig in.
-        </p>
+        <EditablePageHeading page="info" />
 
         <Accordion.Root type="single" collapsible className="mt-14 border-t border-border">
           {settings.info_categories.map((category) => (

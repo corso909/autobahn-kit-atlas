@@ -93,6 +93,49 @@ export type Database = {
         }
         Relationships: []
       }
+      kits: {
+        Row: {
+          available: boolean
+          created_at: string
+          currency: string
+          description: string
+          fitment: string
+          id: string
+          is_published: boolean
+          price_cents: number | null
+          thumbnail_path: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          created_at?: string
+          currency?: string
+          description?: string
+          fitment?: string
+          id?: string
+          is_published?: boolean
+          price_cents?: number | null
+          thumbnail_path?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          available?: boolean
+          created_at?: string
+          currency?: string
+          description?: string
+          fitment?: string
+          id?: string
+          is_published?: boolean
+          price_cents?: number | null
+          thumbnail_path?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           accent_color: string
@@ -112,6 +155,7 @@ export type Database = {
           id: boolean
           info_categories: NonNullable<Json>
           logo_path: string | null
+          page_content: NonNullable<Json>
           primary_cta_label: string
           secondary_cta_label: string
           services: NonNullable<Json>
@@ -138,6 +182,7 @@ export type Database = {
           id?: boolean
           info_categories?: NonNullable<Json>
           logo_path?: string | null
+          page_content?: NonNullable<Json>
           primary_cta_label?: string
           secondary_cta_label?: string
           services?: NonNullable<Json>
@@ -163,6 +208,7 @@ export type Database = {
           id?: boolean
           info_categories?: NonNullable<Json>
           logo_path?: string | null
+          page_content?: NonNullable<Json>
           primary_cta_label?: string
           secondary_cta_label?: string
           services?: NonNullable<Json>

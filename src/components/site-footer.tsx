@@ -8,7 +8,8 @@ const footerLinks = [
   { to: "/", label: "Home" },
   { to: "/services", label: "Services" },
   { to: "/info", label: "Info" },
-  { to: "/blog", label: "Blog" },
+  { to: "/blog", label: "Journal" },
+  { to: "/shop", label: "Kits" },
 ] as const;
 
 export function SiteFooter() {
@@ -34,7 +35,7 @@ export function SiteFooter() {
           </div>
 
           <nav className="grid grid-cols-2 gap-x-16 gap-y-3" aria-label="Footer">
-            {footerLinks.map((link) => (
+            {footerLinks.filter((link) => link.to === "/" || settings.page_content[link.to.slice(1)]?.visible !== false).map((link) => (
               <Link
                 key={link.to}
                 to={link.to}

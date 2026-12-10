@@ -3,21 +3,22 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ImagePlus, Loader2, Plus, Save, Trash2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { saveSiteSettings } from "@/lib/admin.functions";
 import { SITE_ASSETS_BUCKET, useSiteSettings } from "@/lib/site-settings";
 import {
-  defaultSiteSettings,
   type EditableInfoCategory,
   type EditableService,
   type SiteSettings,
 } from "@/lib/site-settings-schema";
 
-type EditorTab = "branding" | "home" | "services" | "info" | "contact";
+type EditorTab = "branding" | "home" | "services" | "info" | "contact" | "pages";
 
 const tabs: { id: EditorTab; label: string }[] = [
   { id: "branding", label: "Branding & colors" },
   { id: "home", label: "Homepage" },
+  { id: "pages", label: "Page headings" },
   { id: "services", label: "Services" },
   { id: "info", label: "Info pages" },
   { id: "contact", label: "Contact & footer" },
@@ -80,7 +81,7 @@ export function SiteContentEditor() {
     }));
   }
 
-  async function uploadAsset(kind: "logo" | "hero", file: File | undefined) {
+  async function uploadAsset(kind: string, file: File | undefined) {
     if (!file) return;
     setError(null);
     setMessage(null);
@@ -101,7 +102,12 @@ export function SiteContentEditor() {
         upsert: false,
       });
       if (uploadError) throw uploadError;
-      update(kind === "logo" ? "logo_path" : "hero_path", path);
+      if (kind === "logo" || kind === "hero") update(kind === "logo" ? "logo_path" : "hero_path", path);
+      else if (kind.startsWith("service-")) updateService(Number(kind.slice(8)), { image: path });
+      else {
+        const page = form.page_content[kind];
+        if (page) update("page_content", { ...form.page_content, [kind]: { ...page, image_path: path } });
+      }
       setMessage(`${kind === "logo" ? "Logo" : "Hero image"} uploaded. Save changes to publish it.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The image could not be uploaded.");
@@ -137,17 +143,17 @@ export function SiteContentEditor() {
           <h2 id="customize-heading" className="mt-3 font-display font-expanded text-2xl font-black uppercase tracking-tight text-foreground">Make it yours</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Edit each area, then save once to publish every change. Existing photos stay in place until you replace them.</p>
         </div>
-        <button type="button" onClick={() => void submit()} disabled={saving || uploading !== null} className="inline-flex items-center gap-2 bg-primary px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+        <Button type="button" onClick={() => void submit()} disabled={saving || uploading !== null} className="inline-flex items-center gap-2 bg-primary px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {saving ? "Saving" : "Save site changes"}
-        </button>
+        </Button>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-px border border-border bg-border" role="tablist" aria-label="Site customization sections">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`grow px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${activeTab === tab.id ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-foreground"}`}>
+          <Button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)} className={`grow px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${activeTab === tab.id ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:text-foreground"}`}>
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -183,8 +189,27 @@ export function SiteContentEditor() {
                 {uploading === "hero" ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />} Upload hero image
                 <input type="file" accept="image/*" className="hidden" onChange={(event) => void uploadAsset("hero", event.target.files?.[0])} />
               </label>
+              <Button variant="outline" type="button" onClick={() => update("hero_path", null)}>Remove homepage picture</Button>
               {form.hero_path && <p className="mt-3 break-all text-xs text-muted-foreground">New hero ready: {form.hero_path}</p>}
             </div>
+          </div>
+        )}
+
+        {activeTab === "pages" && (
+          <div className="space-y-10">
+            {Object.entries(form.page_content).map(([key, page]) => (
+              <div key={key} className="border-b border-border pb-8">
+                <h3 className="mb-6 font-display text-lg font-bold uppercase">{key}</h3>
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Field label={`${key} heading`} value={page.title} onChange={(title) => update("page_content", { ...form.page_content, [key]: { ...page, title } })} />
+                  <Field label={`${key} subheading`} value={page.eyebrow} onChange={(eyebrow) => update("page_content", { ...form.page_content, [key]: { ...page, eyebrow } })} />
+                  <div className="md:col-span-2"><Field label={`${key} description`} multiline value={page.description} onChange={(description) => update("page_content", { ...form.page_content, [key]: { ...page, description } })} /></div>
+                  <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={page.visible} onChange={(event) => update("page_content", { ...form.page_content, [key]: { ...page, visible: event.target.checked } })} />Show in site navigation</label>
+                  <label className="cursor-pointer text-sm"><ImagePlus className="mr-2 inline size-4" />Upload page picture<input aria-label={`${key} page picture`} type="file" accept="image/*" onChange={(event) => void uploadAsset(key, event.target.files?.[0])} /></label>
+                  <Button variant="outline" type="button" onClick={() => update("page_content", { ...form.page_content, [key]: { ...page, image_path: null } })}>Remove page picture</Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -212,24 +237,25 @@ export function SiteContentEditor() {
                   <span>{String(index + 1).padStart(2, "0")} — {service.title}</span><span className="text-primary group-open:rotate-45">+</span>
                 </summary>
                 <div className="grid gap-6 border-t border-border p-5 md:grid-cols-2">
+                  <label className="text-sm">Service picture<input aria-label={`Service ${index + 1} picture`} type="file" accept="image/*" onChange={(event) => void uploadAsset(`service-${index}`, event.target.files?.[0])} /></label>
                   <Field label="Service title" value={service.title} onChange={(value) => updateService(index, { title: value })} />
                   <Field label="Image description" value={service.imageAlt} onChange={(value) => updateService(index, { imageAlt: value })} />
                   <div className="md:col-span-2"><Field label="Short tagline" value={service.tagline} onChange={(value) => updateService(index, { tagline: value })} multiline /></div>
                   <div className="md:col-span-2"><Field label="Full description" value={service.description} onChange={(value) => updateService(index, { description: value })} multiline /></div>
                   <div className="md:col-span-2"><Field label="Included work — one item per line" value={service.points.join("\n")} onChange={(value) => updateService(index, { points: value.split("\n").filter((point) => point.trim()) })} multiline /></div>
-                  <button type="button" onClick={() => update("services", form.services.filter((_, itemIndex) => itemIndex !== index))} className={removeButtonClass}><Trash2 className="size-4" /> Remove service</button>
+                  <Button type="button" onClick={() => update("services", form.services.filter((_, itemIndex) => itemIndex !== index))} className={removeButtonClass}><Trash2 className="size-4" /> Remove service</Button>
                 </div>
               </details>
             ))}
-            <button type="button" onClick={() => update("services", [...form.services, {
+            <Button type="button" onClick={() => update("services", [...form.services, {
               id: crypto.randomUUID(),
               title: "New service",
               tagline: "Describe this service in one sentence.",
               description: "Explain the work, the process, and what customers can expect.",
               points: ["First included item"],
-              image: defaultSiteSettings.services[0]?.image ?? "",
+              image: "",
               imageAlt: "BoostGeek service",
-            }])} className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary"><Plus className="size-4" /> Add service</button>
+            }])} className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary"><Plus className="size-4" /> Add service</Button>
             <Field label="Also in the shop — one item per line" value={form.also_in_shop.join("\n")} onChange={(value) => update("also_in_shop", value.split("\n").filter((item) => item.trim()))} multiline />
           </div>
         )}
@@ -250,17 +276,17 @@ export function SiteContentEditor() {
                     <div key={entryIndex} className="grid gap-5 border border-border p-4">
                       <Field label="Topic" value={entry.term} onChange={(value) => updateInfo(categoryIndex, { entries: category.entries.map((item, index) => index === entryIndex ? { ...item, term: value } : item) })} />
                       <Field label="Information" value={entry.detail} onChange={(value) => updateInfo(categoryIndex, { entries: category.entries.map((item, index) => index === entryIndex ? { ...item, detail: value } : item) })} multiline />
-                      <button type="button" onClick={() => updateInfo(categoryIndex, { entries: category.entries.filter((_, index) => index !== entryIndex) })} className={`${removeButtonClass} justify-self-start`}><Trash2 className="size-4" /> Remove topic</button>
+                      <Button type="button" onClick={() => updateInfo(categoryIndex, { entries: category.entries.filter((_, index) => index !== entryIndex) })} className={`${removeButtonClass} justify-self-start`}><Trash2 className="size-4" /> Remove topic</Button>
                     </div>
                   ))}
                   <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => updateInfo(categoryIndex, { entries: [...category.entries, { term: "New topic", detail: "Add the useful technical information here." }] })} className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground hover:border-primary"><Plus className="size-4" /> Add topic</button>
-                    <button type="button" onClick={() => update("info_categories", form.info_categories.filter((_, index) => index !== categoryIndex))} className={removeButtonClass}><Trash2 className="size-4" /> Remove category</button>
+                    <Button type="button" onClick={() => updateInfo(categoryIndex, { entries: [...category.entries, { term: "New topic", detail: "Add the useful technical information here." }] })} className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground hover:border-primary"><Plus className="size-4" /> Add topic</Button>
+                    <Button type="button" onClick={() => update("info_categories", form.info_categories.filter((_, index) => index !== categoryIndex))} className={removeButtonClass}><Trash2 className="size-4" /> Remove category</Button>
                   </div>
                 </div>
               </details>
             ))}
-            <button type="button" onClick={() => update("info_categories", [...form.info_categories, { id: crypto.randomUUID(), title: "New category", blurb: "What this category covers.", entries: [{ term: "New topic", detail: "Add the useful technical information here." }] }])} className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary"><Plus className="size-4" /> Add info category</button>
+            <Button type="button" onClick={() => update("info_categories", [...form.info_categories, { id: crypto.randomUUID(), title: "New category", blurb: "What this category covers.", entries: [{ term: "New topic", detail: "Add the useful technical information here." }] }])} className="inline-flex items-center gap-2 border border-border px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary"><Plus className="size-4" /> Add info category</Button>
           </div>
         )}
 

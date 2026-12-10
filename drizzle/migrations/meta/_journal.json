@@ -8,6 +8,20 @@
       "when": 1795492006635,
       "tag": "0000_add_admin_site_settings_and_journal_pdfs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796938524810,
+      "tag": "0001_editable_page_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796938618443,
+      "tag": "0002_admin_kit_catalog",
+      "breakpoints": true
     }
   ]
 }
