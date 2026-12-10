@@ -23,6 +23,7 @@ export type Database = {
           file_size: number
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_id: string
@@ -63,6 +64,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string
@@ -94,7 +96,7 @@ export type Database = {
       site_settings: {
         Row: {
           accent_color: string
-          also_in_shop: Json
+          also_in_shop: NonNullable<Json>
           contact_address: string
           contact_email: string
           contact_hours: string
@@ -108,18 +110,19 @@ export type Database = {
           home_eyebrow: string
           home_title: string
           id: boolean
-          info_categories: Json
+          info_categories: NonNullable<Json>
           logo_path: string | null
           primary_cta_label: string
           secondary_cta_label: string
-          services: Json
+          services: NonNullable<Json>
           site_name: string
           tagline: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string
-          also_in_shop?: Json
+          also_in_shop?: NonNullable<Json>
           contact_address?: string
           contact_email?: string
           contact_hours?: string
@@ -133,18 +136,18 @@ export type Database = {
           home_eyebrow?: string
           home_title?: string
           id?: boolean
-          info_categories?: Json
+          info_categories?: NonNullable<Json>
           logo_path?: string | null
           primary_cta_label?: string
           secondary_cta_label?: string
-          services?: Json
+          services?: NonNullable<Json>
           site_name?: string
           tagline?: string
           updated_at?: string
         }
         Update: {
           accent_color?: string
-          also_in_shop?: Json
+          also_in_shop?: NonNullable<Json>
           contact_address?: string
           contact_email?: string
           contact_hours?: string
@@ -158,11 +161,11 @@ export type Database = {
           home_eyebrow?: string
           home_title?: string
           id?: boolean
-          info_categories?: Json
+          info_categories?: NonNullable<Json>
           logo_path?: string | null
           primary_cta_label?: string
           secondary_cta_label?: string
-          services?: Json
+          services?: NonNullable<Json>
           site_name?: string
           tagline?: string
           updated_at?: string
@@ -176,6 +179,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
