@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, FileText, ImagePlus, Loader2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { BUCKET, PDF_BUCKET, slugify, validatePdf } from "@/lib/journal";
@@ -44,13 +45,9 @@ function NewEntry() {
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
-  useEffect(() => {
-    if (!loading && !session) void navigate({ to: "/auth" });
-  }, [loading, session, navigate]);
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!session) return;
+    if (!session || !canPublish) return;
     setBusy(true);
     setError(null);
 
@@ -125,6 +122,8 @@ function NewEntry() {
       </div>
     );
   }
+
+  if (!session) return <div className="mx-auto max-w-xl px-6 py-24"><h1 className="font-display text-3xl font-black uppercase">Sign in to publish</h1><Button asChild className="mt-6"><Link to="/auth">Sign in</Link></Button></div>;
 
   if (session && !canPublish) {
     return (
@@ -297,14 +296,14 @@ function NewEntry() {
 
         {error && <p className="text-sm text-primary">{error}</p>}
 
-        <button
+        <Button
           type="submit"
           disabled={busy}
           className="inline-flex items-center justify-center gap-2 bg-primary px-10 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
           Publish entry
-        </button>
+        </Button>
       </form>
     </section>
   );

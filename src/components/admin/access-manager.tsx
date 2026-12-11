@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, RefreshCw, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { listAdminUsers, setUserAuthor } from "@/lib/admin.functions";
 import { canPublishWithRoles } from "@/lib/auth-utils";
 
@@ -48,13 +49,13 @@ export function AccessManager({ currentUserId }: { currentUserId: string }) {
             Authorized authors can create journal entries and upload photos and PDFs. People appear here after they create an account on the sign-in page.
           </p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => void usersQuery.refetch()}
           className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary"
         >
           <RefreshCw className="size-4" /> Refresh
-        </button>
+        </Button>
       </div>
 
       <label className="mt-8 flex max-w-xl items-center gap-3 border border-input bg-background px-4 py-3 focus-within:border-primary">
@@ -104,7 +105,7 @@ export function AccessManager({ currentUserId }: { currentUserId: string }) {
                     </div>
                   </div>
                   {!isAdmin && (
-                    <button
+                    <Button
                       type="button"
                       disabled={pendingId === user.id}
                       onClick={() => void toggleAuthor(user.id, !isAuthor)}
@@ -113,7 +114,7 @@ export function AccessManager({ currentUserId }: { currentUserId: string }) {
                     >
                       {pendingId === user.id && <Loader2 className="size-4 animate-spin" />}
                       {isAuthor ? "Remove author access" : "Make author"}
-                    </button>
+                    </Button>
                   )}
                 </li>
               );

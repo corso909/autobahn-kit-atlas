@@ -16,6 +16,7 @@ export interface AuthState {
 export function useAuth(): AuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [rolesLoading, setRolesLoading] = useState(false);
   const [canPublish, setCanPublish] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -39,6 +40,7 @@ export function useAuth(): AuthState {
       setIsAdmin(false);
       return;
     }
+    setRolesLoading(true);
     let active = true;
     supabase
       .from("user_roles")
@@ -49,11 +51,12 @@ export function useAuth(): AuthState {
         const roles = (data ?? []).map((row) => row.role);
         setCanPublish(canPublishWithRoles(roles));
         setIsAdmin(isAdminWithRoles(roles));
+        setRolesLoading(false);
       });
     return () => {
       active = false;
     };
   }, [session?.user.id]);
 
-  return { session, loading, canPublish, isAdmin };
+  return { session, loading: loading || rolesLoading, canPublish, isAdmin };
 }

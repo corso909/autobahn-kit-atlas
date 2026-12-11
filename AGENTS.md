@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## App structure
+- Keep site content in the admin-controlled singleton settings record and render only owner-created journal entries; this keeps the public site editable without sample-content fallbacks.
+- Keep kit publishing in admin-only row-level policies, with public reads limited to published kits; author access must never imply store access.
+- Keep role mutations in authenticated server functions that verify admin status before loading the privileged client; frontend visibility is not authorization.
+- Keep journal PDFs as attachment rows linked to posts and serve private storage through signed links; this permits public reading without public buckets.
+- Keep paid checkout disabled until a payment integration is explicitly connected; never simulate successful orders or payments.
