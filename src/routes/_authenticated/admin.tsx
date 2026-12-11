@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2, ShieldX } from "lucide-react";
 
+import { KitManager } from "@/components/admin/kit-manager";
 import { AccessManager } from "@/components/admin/access-manager";
 import { SiteContentEditor } from "@/components/admin/site-content-editor";
 import { useAuth } from "@/hooks/use-auth";
@@ -44,6 +45,7 @@ function AdminPage() {
       <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Choose who can publish, then update the site’s wording, branding, services, knowledge base, and contact details.</p>
       <div className="mt-14 space-y-20">
         <AccessManager currentUserId={session.user.id} />
+        <KitManager />
         <SiteContentEditor />
       </div>
     </div>
