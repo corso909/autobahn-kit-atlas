@@ -21,7 +21,7 @@ function Home() {
     <section className="border-b border-border">
       <div className="mx-auto max-w-7xl px-6 py-20 md:py-28">
         {settings.home_eyebrow && <p className="text-xs uppercase tracking-[0.25em] text-primary">{settings.home_eyebrow}</p>}
-        <h1 className="mt-5 break-words font-display font-expanded text-5xl font-black uppercase leading-tight md:text-7xl">{settings.home_title}</h1>
+        <h1 className="mt-5 break-words font-display font-expanded text-4xl font-black uppercase leading-tight sm:text-5xl md:text-7xl">{settings.home_title}</h1>
         {settings.home_description && <p className="mt-6 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-muted-foreground">{settings.home_description}</p>}
         <div className="mt-10 flex flex-wrap gap-4">
           {settings.primary_cta_label && <Button asChild className="h-auto rounded-none px-8 py-4"><Link to="/shop">{settings.primary_cta_label}<ArrowRight /></Link></Button>}
