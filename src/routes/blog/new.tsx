@@ -163,7 +163,7 @@ function NewEntry() {
         New journal entry
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Dump the info, drop a photo, hit publish. Nothing else required.
+        Add notes, attach a photo or PDF, and publish.
       </p>
 
       <form onSubmit={onSubmit} className="mt-12 space-y-8">
@@ -176,7 +176,6 @@ function NewEntry() {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="RS3 gearbox teardown"
             className={inputClass}
           />
         </div>
@@ -190,7 +189,6 @@ function NewEntry() {
               id="car"
               value={car}
               onChange={(e) => setCar(e.target.value)}
-              placeholder="2019 Audi RS3 8V"
               className={inputClass}
             />
           </div>
@@ -222,7 +220,7 @@ function NewEntry() {
 
         <div>
           <label htmlFor="body" className={labelClass}>
-            The info dump
+            Notes
           </label>
           <textarea
             id="body"
@@ -230,7 +228,7 @@ function NewEntry() {
             rows={14}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder={"Notes, specs, parts, torque figures — anything.\n\nBlank lines start a new paragraph."}
+            placeholder={"Notes\n\nBlank lines start a new paragraph."}
             className={`${inputClass} resize-y font-sans leading-relaxed`}
           />
         </div>
