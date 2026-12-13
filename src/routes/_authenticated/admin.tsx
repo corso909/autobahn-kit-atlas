@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, ShieldX } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { History, Loader2, ShieldX } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 import { KitManager } from "@/components/admin/kit-manager";
 import { AccessManager } from "@/components/admin/access-manager";
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function AdminPage() {
-  const { session, loading, isAdmin } = useAuth();
+  const { session, loading, isAdmin, isTopAdmin, canViewActivity } = useAuth();
 
   if (loading || !session) {
     return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
@@ -43,8 +45,13 @@ function AdminPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">BoostGeek control room</p>
       <h1 className="mt-5 font-display font-expanded text-4xl font-black uppercase leading-none tracking-tight text-foreground md:text-6xl">Site administration</h1>
       <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Choose who can publish, then update the site’s wording, branding, services, knowledge base, and contact details.</p>
+      {canViewActivity && (
+        <Button asChild variant="outline" className="mt-6 inline-flex items-center gap-2">
+          <Link to="/activity"><History className="size-4" /> Open activity log</Link>
+        </Button>
+      )}
       <div className="mt-14 space-y-20">
-        <AccessManager currentUserId={session.user.id} />
+        <AccessManager currentUserId={session.user.id} isTopAdmin={isTopAdmin} />
         <KitManager />
         <SiteContentEditor />
       </div>

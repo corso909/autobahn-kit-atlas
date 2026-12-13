@@ -36,6 +36,27 @@
       "when": 1797045995385,
       "tag": "0004_scope_public_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797123239480,
+      "tag": "0005_add_activity_viewer_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797123266461,
+      "tag": "0006_create_private_activity_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797123320905,
+      "tag": "0007_merge_activity_access_policies",
+      "breakpoints": true
     }
   ]
 }

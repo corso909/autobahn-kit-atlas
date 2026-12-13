@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          details: NonNullable<Json>
+          entity_id: string | null
+          entity_type: string
+          id: string
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          summary: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          summary?: string
+        }
+        Relationships: []
+      }
       journal_attachments: {
         Row: {
           created_at: string
@@ -252,9 +289,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_top_admin: { Args: { _user_id: string }; Returns: boolean }
+      write_activity_log: {
+        Args: {
+          _action: string
+          _actor_id: string
+          _details: Json
+          _entity_id: string
+          _entity_type: string
+          _summary: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
-      app_role: "admin" | "author"
+      app_role: "admin" | "author" | "activity_viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -382,7 +431,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "author"],
+      app_role: ["admin", "author", "activity_viewer"],
     },
   },
 } as const

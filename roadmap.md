@@ -9,6 +9,12 @@
 - [x] Add admin-only kit catalog management with thumbnail, description, price, and availability.
 - [x] Keep paid checkout off as requested; catalog only until the owner approves a payment connection.
 
+## In progress
+- [ ] Add a top-admin activity log for access changes, site updates, and journal edits.
+- [ ] Let only the top admin grant or revoke activity-log access for other accounts.
+- [ ] Verify activity recording, delegated access, and denied access for other accounts.
+- [ ] Resolve confirmed findings from the running security review.
+
 ## Waiting on the owner
 - Paid checkout and order management remain off until the owner approves a payment/store connection.
 - The CLS550/CLS63 draft needs the owner’s real thumbnail, description, price, and currency before publishing.

@@ -9,3 +9,7 @@ export function canPublishWithRoles(roles: string[]): boolean {
 export function isAdminWithRoles(roles: string[]): boolean {
   return roles.includes("admin");
 }
+
+export function canViewActivityWithRoles(roles: string[], isTopAdmin: boolean): boolean {
+  return isTopAdmin || roles.includes("activity_viewer");
+}

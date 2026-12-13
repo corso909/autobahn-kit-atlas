@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
-import { canPublishWithRoles, isAdminWithRoles } from "@/lib/auth-utils";
+import { canPublishWithRoles, canViewActivityWithRoles, isAdminWithRoles } from "@/lib/auth-utils";
 
 export interface AuthState {
   session: Session | null;
@@ -11,6 +11,10 @@ export interface AuthState {
   canPublish: boolean;
   /** True only for administrators who can manage access and site content. */
   isAdmin: boolean;
+  /** True only for the first account that received the admin role. */
+  isTopAdmin: boolean;
+  /** True for the top admin and accounts explicitly granted activity-log access. */
+  canViewActivity: boolean;
 }
 
 export function useAuth(): AuthState {
@@ -19,6 +23,8 @@ export function useAuth(): AuthState {
   const [rolesLoading, setRolesLoading] = useState(false);
   const [canPublish, setCanPublish] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isTopAdmin, setIsTopAdmin] = useState(false);
+  const [canViewActivity, setCanViewActivity] = useState(false);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
@@ -38,25 +44,50 @@ export function useAuth(): AuthState {
     if (!userId) {
       setCanPublish(false);
       setIsAdmin(false);
+      setIsTopAdmin(false);
+      setCanViewActivity(false);
       return;
     }
+
     setRolesLoading(true);
     let active = true;
-    supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .then(({ data }) => {
+
+    async function loadAccess() {
+      try {
+        const [rolesResponse, topAdminResponse] = await Promise.all([
+          supabase.from("user_roles").select("role").eq("user_id", userId),
+          supabase.rpc("is_top_admin", { _user_id: userId }),
+        ]);
         if (!active) return;
-        const roles = (data ?? []).map((row) => row.role);
+        const roles = rolesResponse.error ? [] : (rolesResponse.data ?? []).map((row) => row.role);
+        const topAdmin = !topAdminResponse.error && topAdminResponse.data === true;
         setCanPublish(canPublishWithRoles(roles));
         setIsAdmin(isAdminWithRoles(roles));
-        setRolesLoading(false);
-      });
+        setIsTopAdmin(topAdmin);
+        setCanViewActivity(canViewActivityWithRoles(roles, topAdmin));
+      } catch {
+        if (!active) return;
+        setCanPublish(false);
+        setIsAdmin(false);
+        setIsTopAdmin(false);
+        setCanViewActivity(false);
+      } finally {
+        if (active) setRolesLoading(false);
+      }
+    }
+
+    void loadAccess();
     return () => {
       active = false;
     };
   }, [session?.user.id]);
 
-  return { session, loading: loading || rolesLoading, canPublish, isAdmin };
+  return {
+    session,
+    loading: loading || rolesLoading,
+    canPublish,
+    isAdmin,
+    isTopAdmin,
+    canViewActivity,
+  };
 }

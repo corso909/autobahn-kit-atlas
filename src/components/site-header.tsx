@@ -23,7 +23,7 @@ export function SiteHeader() {
   const visibleLinks = navLinks.filter((link) => link.to === "/" || settings.page_content[link.to.slice(1)]?.visible !== false);
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
-  const { session, isAdmin } = useAuth();
+  const { session, isAdmin, canViewActivity } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -69,6 +69,16 @@ export function SiteHeader() {
               inactiveProps={{ className: "text-muted-foreground" }}
             >
               Admin
+            </Link>
+          )}
+          {canViewActivity && !isAdmin && (
+            <Link
+              to="/activity"
+              className="text-xs font-semibold uppercase tracking-[0.25em] transition-colors hover:text-foreground"
+              activeProps={{ className: "text-primary" }}
+              inactiveProps={{ className: "text-muted-foreground" }}
+            >
+              Activity
             </Link>
           )}
         </nav>
@@ -135,6 +145,16 @@ export function SiteHeader() {
               activeProps={{ className: "text-primary" }}
             >
               Admin
+            </Link>
+          )}
+          {canViewActivity && !isAdmin && (
+            <Link
+              to="/activity"
+              onClick={() => setOpen(false)}
+              className="block border-b border-border px-6 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-foreground"
+              activeProps={{ className: "text-primary" }}
+            >
+              Activity
             </Link>
           )}
           {session ? (
