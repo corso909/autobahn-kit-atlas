@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { defaultSiteSettings, siteSettingsSchema, type SiteSettings } from "@/lib/site-settings-schema";
+import { publicFileUrl } from "@/lib/public-files";
 
 export const SITE_ASSETS_BUCKET = "site-assets";
 export const DEFAULT_THEME_STORAGE_KEY = "boostgeek-default-theme";
@@ -31,11 +32,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 
 async function signedAssetUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
-  const { data, error } = await supabase.storage
-    .from(SITE_ASSETS_BUCKET)
-    .createSignedUrl(path, 60 * 60 * 24 * 7);
-  if (error) throw error;
-  return data.signedUrl;
+  return publicFileUrl(SITE_ASSETS_BUCKET, path);
 }
 
 function readableForeground(hex: string): string {

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -7,6 +8,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { siteSettingsSchema } from "@/lib/site-settings-schema";
 
 async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
+  setResponseHeader("Cache-Control", "private, no-store");
   const { data, error } = await supabase.rpc("has_role", {
     _user_id: userId,
     _role: "admin",
@@ -15,11 +17,13 @@ async function assertAdmin(supabase: SupabaseClient<Database>, userId: string) {
 }
 
 async function assertTopAdmin(supabase: SupabaseClient<Database>, userId: string) {
+  setResponseHeader("Cache-Control", "private, no-store");
   const { data, error } = await supabase.rpc("is_top_admin", { _user_id: userId });
   if (error || data !== true) throw new Error("Top admin access required.");
 }
 
 async function assertActivityViewer(supabase: SupabaseClient<Database>, userId: string) {
+  setResponseHeader("Cache-Control", "private, no-store");
   const [topAdminResponse, viewerResponse] = await Promise.all([
     supabase.rpc("is_top_admin", { _user_id: userId }),
     supabase.rpc("has_role", { _user_id: userId, _role: "activity_viewer" }),
@@ -37,7 +41,7 @@ export const listAdminUsers = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [usersResponse, rolesResponse] = await Promise.all([
+    const [usersResponse, rolesResponse, topAdminResponse] = await Promise.all([
       supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       supabaseAdmin
         .from("user_roles")
@@ -45,11 +49,13 @@ export const listAdminUsers = createServerFn({ method: "GET" })
         .order("created_at", { ascending: true })
         .order("id", { ascending: true })
         .limit(5000),
+      supabaseAdmin.from("top_admin_identity").select("user_id").eq("id", true).maybeSingle(),
     ]);
     if (usersResponse.error) throw usersResponse.error;
     if (rolesResponse.error) throw rolesResponse.error;
+    if (topAdminResponse.error) throw topAdminResponse.error;
 
-    const topAdminId = rolesResponse.data.find((row) => row.role === "admin")?.user_id ?? null;
+    const topAdminId = topAdminResponse.data?.user_id ?? null;
     const rolesByUser = new Map<string, string[]>();
     for (const row of rolesResponse.data ?? []) {
       rolesByUser.set(row.user_id, [...(rolesByUser.get(row.user_id) ?? []), row.role]);

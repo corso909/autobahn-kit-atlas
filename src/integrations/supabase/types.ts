@@ -255,6 +255,22 @@ export type Database = {
         }
         Relationships: []
       }
+      top_admin_identity: {
+        Row: {
+          id: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          user_id: string
+        }
+        Update: {
+          id?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

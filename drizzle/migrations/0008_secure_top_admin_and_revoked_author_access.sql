@@ -1,0 +1,15 @@
+CREATE TABLE public.top_admin_identity (id boolean PRIMARY KEY DEFAULT true CHECK (id), user_id uuid NOT NULL);
+GRANT ALL ON public.top_admin_identity TO service_role;
+ALTER TABLE public.top_admin_identity ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.top_admin_identity(id,user_id) SELECT true,user_id FROM public.user_roles WHERE role='admin' ORDER BY created_at,id LIMIT 1;
+CREATE OR REPLACE FUNCTION public.is_top_admin(_user_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT _user_id = auth.uid() AND EXISTS (SELECT 1 FROM public.top_admin_identity WHERE id=true AND user_id=_user_id) $$;
+REVOKE EXECUTE ON FUNCTION public.is_top_admin(uuid) FROM public,anon;
+GRANT EXECUTE ON FUNCTION public.is_top_admin(uuid) TO authenticated,service_role;
+CREATE OR REPLACE FUNCTION public.grant_first_user_admin() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN RETURN NEW; END; $$;
+COMMENT ON FUNCTION public.grant_first_user_admin() IS 'DEPRECATED: automatic first-signup admin grants disabled; original admin preserved.';
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT (_user_id=auth.uid() OR EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='admin')) AND EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role=_role) $$;
+ALTER POLICY "Authors can update their own entries" ON public.journal_entries USING ((author_id=(SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin'))) WITH CHECK ((author_id=(SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin')));
+ALTER POLICY "Authors can delete their own entries" ON public.journal_entries USING ((author_id=(SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin')));
+ALTER POLICY "Authors can attach PDFs to their entries" ON public.journal_attachments WITH CHECK (EXISTS(SELECT 1 FROM public.journal_entries e WHERE e.id=entry_id AND ((e.author_id=(SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin')))));
+ALTER POLICY "Authors can remove attachments from their entries" ON public.journal_attachments USING (EXISTS(SELECT 1 FROM public.journal_entries e WHERE e.id=entry_id AND ((e.author_id=(SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin')))));
+ALTER POLICY "Authors can remove their journal PDFs" ON storage.objects USING (bucket_id='journal-documents' AND (((storage.foldername(name))[1]=(SELECT auth.uid())::text AND (SELECT public.has_role((SELECT auth.uid()),'author'))) OR (SELECT public.has_role((SELECT auth.uid()),'admin'))));

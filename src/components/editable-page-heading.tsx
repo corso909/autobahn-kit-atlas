@@ -1,14 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { publicFileUrl } from "@/lib/public-files";
 import { SITE_ASSETS_BUCKET, useSiteSettings } from "@/lib/site-settings";
 
 export function StoredImage({ path, alt, className }: { path: string; alt: string; className?: string }) {
   const { data } = useQuery({
     queryKey: ["stored-site-image", path],
     queryFn: async () => {
-      const { data, error } = await supabase.storage.from(SITE_ASSETS_BUCKET).createSignedUrl(path, 3600);
-      if (error) throw error;
-      return data.signedUrl;
+      return publicFileUrl(SITE_ASSETS_BUCKET, path);
     },
   });
   return data ? <img src={data} alt={alt} className={className} /> : null;

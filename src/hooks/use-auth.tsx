@@ -52,11 +52,11 @@ export function useAuth(): AuthState {
     setRolesLoading(true);
     let active = true;
 
-    async function loadAccess() {
+    async function loadAccess(currentUserId: string) {
       try {
         const [rolesResponse, topAdminResponse] = await Promise.all([
-          supabase.from("user_roles").select("role").eq("user_id", userId),
-          supabase.rpc("is_top_admin", { _user_id: userId }),
+          supabase.from("user_roles").select("role").eq("user_id", currentUserId),
+          supabase.rpc("is_top_admin", { _user_id: currentUserId }),
         ]);
         if (!active) return;
         const roles = rolesResponse.error ? [] : (rolesResponse.data ?? []).map((row) => row.role);
@@ -76,7 +76,7 @@ export function useAuth(): AuthState {
       }
     }
 
-    void loadAccess();
+    void loadAccess(userId);
     return () => {
       active = false;
     };

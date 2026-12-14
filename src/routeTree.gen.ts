@@ -17,6 +17,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiFilesRouteImport } from './routes/api/files'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as BlogNewRouteImport } from './routes/blog/new'
@@ -61,6 +62,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiFilesRoute = ApiFilesRouteImport.update({
+  id: '/api/files',
+  path: '/api/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/files': typeof ApiFilesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/new': typeof BlogNewRoute
   '/blog/': typeof BlogIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/files': typeof ApiFilesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/new': typeof BlogNewRoute
   '/blog': typeof BlogIndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/files': typeof ApiFilesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/new': typeof BlogNewRoute
   '/blog/': typeof BlogIndexRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/activity'
     | '/admin'
+    | '/api/files'
     | '/blog/$slug'
     | '/blog/new'
     | '/blog/'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/activity'
     | '/admin'
+    | '/api/files'
     | '/blog/$slug'
     | '/blog/new'
     | '/blog'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/_authenticated/activity'
     | '/_authenticated/admin'
+    | '/api/files'
     | '/blog/$slug'
     | '/blog/new'
     | '/blog/'
@@ -173,6 +185,7 @@ export interface RootRouteChildren {
   InfoRoute: typeof InfoRoute
   ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
+  ApiFilesRoute: typeof ApiFilesRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogNewRoute: typeof BlogNewRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/files': {
+      id: '/api/files'
+      path: '/api/files'
+      fullPath: '/api/files'
+      preLoaderRoute: typeof ApiFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   InfoRoute: InfoRoute,
   ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
+  ApiFilesRoute: ApiFilesRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogNewRoute: BlogNewRoute,
   BlogIndexRoute: BlogIndexRoute,

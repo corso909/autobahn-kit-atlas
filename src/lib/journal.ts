@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { publicFileUrl } from "@/lib/public-files";
 
 export interface JournalEntry {
   id: string;
@@ -81,23 +82,17 @@ export async function fetchEntry(slug: string): Promise<JournalEntry | null> {
   return data;
 }
 
-/** Signed URL for a thumbnail stored in the private journal bucket. */
+/** Same-origin URL that rechecks the current public reference on every request. */
 export async function imageUrl(path: string | null): Promise<string | null> {
   if (!path) return null;
-  const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24 * 7);
-  return data?.signedUrl ?? null;
+  return publicFileUrl(BUCKET, path);
 }
 
 export async function imageUrls(paths: (string | null)[]): Promise<Record<string, string>> {
   const unique = [...new Set(paths.filter((p): p is string => Boolean(p)))];
   if (unique.length === 0) return {};
-  const { data } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrls(unique, 60 * 60 * 24 * 7);
   const map: Record<string, string> = {};
-  for (const item of data ?? []) {
-    if (item.path && item.signedUrl) map[item.path] = item.signedUrl;
-  }
+  for (const path of unique) map[path] = publicFileUrl(BUCKET, path);
   return map;
 }
 
@@ -112,9 +107,5 @@ export async function fetchAttachments(entryId: string): Promise<JournalAttachme
 }
 
 export async function attachmentUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage
-    .from(PDF_BUCKET)
-    .createSignedUrl(path, 60 * 60);
-  if (error) throw error;
-  return data.signedUrl;
+  return publicFileUrl(PDF_BUCKET, path);
 }

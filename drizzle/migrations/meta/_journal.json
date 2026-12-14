@@ -57,6 +57,20 @@
       "when": 1797123320905,
       "tag": "0007_merge_activity_access_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797228429838,
+      "tag": "0008_secure_top_admin_and_revoked_author_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797228487009,
+      "tag": "0009_restrict_direct_file_reads",
+      "breakpoints": true
     }
   ]
 }
