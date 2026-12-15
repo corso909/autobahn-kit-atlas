@@ -9,12 +9,14 @@
 - [x] Add admin-only kit catalog management with thumbnail, description, price, and availability.
 - [x] Keep paid checkout off as requested; catalog only until the owner approves a payment connection.
 
-## In progress
-- [ ] Add a top-admin activity log for access changes, site updates, and journal edits.
-- [ ] Let only the top admin grant or revoke activity-log access for other accounts.
-- [ ] Verify activity recording, delegated access, and denied access for other accounts.
-- [ ] Resolve confirmed findings from the running security review.
+## Activity log and security review
+- [x] Add a top-admin activity log for access changes, site updates, and journal edits.
+- [x] Let only the top admin grant or revoke activity-log access for other accounts.
+- [x] Verify activity recording, delegated access, and denied access for other accounts.
+- [x] Fix automatic first-signup admin access, revoked-author permissions, role lookups, and file-link revocation.
+- [x] Recheck storage permissions; keep the public journal intentionally readable.
 
 ## Waiting on the owner
 - Paid checkout and order management remain off until the owner approves a payment/store connection.
 - The CLS550/CLS63 draft needs the owner’s real thumbnail, description, price, and currency before publishing.
+- The scanner still flags public journal reads; making posts private would change the intended public journal.

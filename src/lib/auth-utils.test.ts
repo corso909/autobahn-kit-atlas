@@ -38,4 +38,9 @@ describe("activity log access", () => {
     expect(canViewActivityWithRoles(["author"], false)).toBe(false);
     expect(canViewActivityWithRoles([], false)).toBe(false);
   });
+
+  it("does not grant author or site-admin privileges to log viewers", () => {
+    expect(canPublishWithRoles(["activity_viewer"])).toBe(false);
+    expect(isAdminWithRoles(["activity_viewer"])).toBe(false);
+  });
 });
