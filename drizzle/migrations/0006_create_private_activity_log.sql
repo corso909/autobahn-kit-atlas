@@ -206,13 +206,6 @@ WITH CHECK (
   AND (SELECT public.has_role((SELECT auth.uid()), 'admin'))
 );
 
-CREATE POLICY "Top admin can grant author roles"
-ON public.user_roles FOR INSERT TO authenticated
-WITH CHECK (
-  role = 'admins'
-  AND (SELECT public.has_role((SELECT auth.uid()), 'admin'))
-);
-
 CREATE POLICY "Top admin can grant activity viewer roles"
 ON public.user_roles FOR INSERT TO authenticated
 WITH CHECK (
